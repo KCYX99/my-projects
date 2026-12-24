@@ -1,2 +1,31 @@
-# my-projects
-Embedded systems, microcontroller (8051/Jetson Nano), CUDA, and RISC-V assembly projects.
+# My Projects
+
+嵌入式系統、微處理器控制、平行運算與底層架構的實作專案整理。  
+目前就讀於 **國立成功大學工程科學系碩士班（資訊工程組）**，預計於 **2027 年畢業**。
+
+---
+
+## 專案總覽
+
+| # | 專案名稱 | 核心技術 / 平台 | 重點摘要 |
+| :-: | :--- | :--- | :--- |
+| 01 | [8051 微處理器周邊介面與中斷控制](./01-8051-peripherals/) | `C` `Keil C51` `UART` `Timer` `ADC0804` | 實作 LCD 自訂字元顯示、Timer 中斷、ADC 電壓量測與 UART 控制步進馬達。 |
+| 02 | [Jetson Nano 智慧離座防盜系統](./02-jetson-nano-antitheft/) | `Python` `Jetson Nano` `GPIO` `I2C` `CV` | 結合影像偵測與密碼鎖狀態機（IDLE / Arming / Guarding / Alarm），完成感測器整合與硬體除錯。 |
+| 03 | [異質多核心嵌入式系統專案](./03-heterogeneous-multicore/) | `C/C++` `Linux` `Multicore` | （待補：一句話說明平台與實作重點） |
+| 04 | [CUDA 平行運算加速專案](./04-cuda-acceleration/) | `C/C++` `CUDA` `GPU` | （待補：一句話說明加速對象與加速倍率） |
+| 05 | [RISC-V 組合語言魔術方塊求解器](./05-riscv-rubiks-solver/) | `RISC-V Assembly` `IDA*` `MMIO` | 手寫組語實作求解器與 LED Matrix 視覺化，程式碼體積較 `GCC -O2` 縮減約 17%。 |
+
+---
+
+## 技術棧
+
+- **語言**：C / C++、Python、RISC-V Assembly
+- **硬體 / 平台**：8051、Jetson Nano、Linux、CUDA (GPU)
+- **周邊與協定**：UART、I2C、GPIO、Timer Interrupt、ADC、MMIO
+
+---
+
+## 聯絡方式
+
+- **Name**：許凱丞
+- **Email**：your-email@example.com
