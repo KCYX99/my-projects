@@ -42,7 +42,7 @@
 
 ---
 
-## 效能基準測試與加速倍率（實測）
+## 效能基準測試與加速倍率
 
 - **測試環境**：WSL2 Ubuntu 26.04、`gcc 15.2.0 (-O3)`、`nvcc 13.1 (-O3, sm_75)`
 - **硬體規格**：Intel Core i7-9700（8 cores @ 3.00 GHz）、NVIDIA GeForce RTX 2080 SUPER（8 GB VRAM, Compute Capability 7.5）
