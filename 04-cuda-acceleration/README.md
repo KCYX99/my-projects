@@ -42,7 +42,6 @@
 | **OpenMP 多執行緒版** | 共享記憶體多執行緒（`NP = 4`） | 100 | `__thread` 區域種子 + `rand_r()` | `#pragma omp for` / `single` 屏障同步 |
 | **CUDA GPU 加速版** | SIMT 大規模平行（`16×16` 2D Block） | 1000 | 獨立 `curandState` + `curand_uniform()` | `atomicCAS`（自定義 `atomicMinFloat`）與 `atomicAdd` |
 
-> 💡 **效能數據補充建議**：因目前未記錄各版本的實測執行時間，建議於相同網格解析度（例如 `300 100 4.0` 與高解析度網格）下執行 `time ./solver <NX> <NY> <t_max>`，將實測耗時與加速倍率（\\(\text{Speedup} = T_{\text{CPU}} / T_{\text{GPU}}\\)）補入上表或繪製加速曲線圖，即可完整呈現平行化效益。
 
 ---
 
