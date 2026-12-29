@@ -1,0 +1,8 @@
+# Add before `endmenu` in <linux-src>/drivers/char/Kconfig
+
+config DEMO
+	tristate "DEMO driver for beaglebone"
+	default n
+	help
+	  Character device demo driver for BeagleBone Black (major number 60).
+	  Supports read, write, and ioctl string reversal.

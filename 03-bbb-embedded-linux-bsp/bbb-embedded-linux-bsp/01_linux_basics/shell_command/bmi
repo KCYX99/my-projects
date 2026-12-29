@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# Install as a global command:
+#   chmod 755 bmi
+#   cp bmi ~/.local/bin/
+
+read -p "Enter your height (cm): " height
+read -p "Enter your weight (kg): " weight
+
+if ! [[ "$height" =~ ^[0-9]+([.][0-9]+)?$ ]] || ! [[ "$weight" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    echo "Error: height and weight must be positive numbers."
+    exit 1
+fi
+
+if [ "$(echo "$height <= 0" | bc -l)" -eq 1 ]; then
+    echo "Error: height must be greater than 0."
+    exit 1
+fi
+
+height_m=$(echo "scale=4; $height / 100" | bc)
+bmi=$(echo "scale=4; $weight / ($height_m * $height_m)" | bc)
+
+echo "BMI: $bmi"
