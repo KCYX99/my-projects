@@ -45,13 +45,13 @@
 ## 實機展示與警報畫面
 
 ### 1. 硬體接線架構圖
-![硬體接線圖](./wiring.png)
+![硬體接線圖](./wiring.jpg)
 
 ### 2. 物品遺失警報（前後比對圖）
-![物品被偷警告](./item_missing_alert.png)
+![物品被偷警告](./item_missing_alert.jpg)
 
 ### 3. 密碼連續錯誤鎖定警報
-![密碼輸入錯誤警告](./password_error_alert.png)
+![密碼輸入錯誤警告](./password_error_alert.jpg)
 
 ---
 
