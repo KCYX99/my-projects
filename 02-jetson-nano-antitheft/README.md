@@ -1,4 +1,4 @@
-# 邊緣 AI 智慧桌面防盜警報系統（Jetson Nano / YOLOv7-tiny）
+# Jetson Nano 智慧離座防盜系統（Jetson Nano / YOLOv7-tiny）
 
 基於 **NVIDIA Jetson Nano** 邊緣運算平台與 **YOLOv7-tiny** 即時物件偵測模型，設計並實作整合式多執行緒桌面防盜監控系統。透過非同步推論執行緒解耦影像辨識與使用者介面，結合 **多幀中位數基準防誤報**、**IoU 遺失物定位追蹤**、**滑鼠拖曳 ROI 空間過濾** 與 **四狀態有限狀態機（FSM）**，並整合 Jetson GPIO 聲光警報、16×2 I2C LCD 狀態顯示及 Discord Webhook 雲端圖文推播，實現低延遲、高可靠度的即時邊緣安全防護。
 
