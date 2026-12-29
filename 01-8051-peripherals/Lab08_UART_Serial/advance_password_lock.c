@@ -4,7 +4,7 @@
  */
 #include <regx51.h>
 
-#define PASSWORD "N96141545"        // 9 碼學號密碼
+#define PASSWORD "123456789"        // 9 碼預設示範密碼
 
 // Timer 0 1ms 定時初值 (12 MHz)
 #define TH0_INIT 0xFC

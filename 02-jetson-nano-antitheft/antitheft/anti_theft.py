@@ -43,7 +43,7 @@ UNLOCK_TO_EXIT = False         # True=解鎖直接結束程式；False=回 IDLE 
 
 # Discord 手機推播設定（未填寫 URL 時可改用環境變數 DISCORD_WEBHOOK_URL，未設定則自動略過）
 DISCORD_ENABLED = True
-DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1587040183566729367/vbGgbjUc_BRjswC2m6K39_BlFCQyihoYXnZPEHXSpDaW-swmUiAsWHt7hKj-BrRetj9d"       # 貼上 Discord 頻道的 Webhook URL
+DISCORD_WEBHOOK_URL = ""       # 請改用環境變數 DISCORD_WEBHOOK_URL 設定，避免將 Webhook 寫死於程式碼中
 DISCORD_TIMEOUT_SEC = 10.0
 
 # 要監控的 COCO 類別（排除 person）

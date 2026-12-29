@@ -45,7 +45,7 @@ __device__ __forceinline__ float atomicMinFloat(float* address, float val) {
 
 
 void Allocate_Memory(size_t num_cells) {
-    cudaError_t err; // HIP error type
+    cudaError_t err;
     // Allocate host (CPU) memory
     // 動態分配流場狀態陣列記憶體
     size_t size = num_cells * sizeof(float);

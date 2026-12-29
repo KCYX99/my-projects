@@ -17,7 +17,7 @@ GDB = gdb-multiarch
 SOLVER_SRC = solver.c
 
 # 預設執行的指令 (當你只打 make 時)
-.PHONY: help table test host-run rv-build rv-run asm debug-server debug-client clean
+.PHONY: help table test host-run rv-build rv-run asm asm-baremetal debug-server debug-client clean
 
 help:
 	@echo "=== 2x2 Rubik's Cube Solver Makefile ==="
@@ -27,7 +27,8 @@ help:
 	@echo "  make host-run    - [Host] 用 PC 直接編譯 $(SOLVER_SRC) 並執行 (快速驗證邏輯)"
 	@echo "  make rv-build    - [RV32I] 用 RISC-V 工具鏈將 $(SOLVER_SRC) 編譯成 solver.elf"
 	@echo "  make rv-run      - [RV32I] 透過 QEMU 模擬器執行 solver.elf"
-	@echo "  make asm         - [RV32I] 將 $(SOLVER_SRC) 轉成 RISC-V 組合語言 (Stage 4 參考用)"
+	@echo "  make asm         - [RV32I] 將 $(SOLVER_SRC) 轉成 RISC-V 組合語言 (CLI 版)"
+	@echo "  make asm-baremetal - [RV32I] 以 -DBARE_METAL 轉成 Ripes 裸機組合語言"
 	@echo "  make clean       - 清除所有編譯出來的執行檔與暫存檔"
 	@echo "========================================"
 
@@ -77,6 +78,10 @@ asm: $(SOLVER_SRC) pdb.h
 	@echo "\n[RV32I] Generating assembly code (solver_compiler.s)..."
 	$(RV_CC) $(RV_CFLAGS) -S $(SOLVER_SRC) -o solver_compiler.s
 
+asm-baremetal: $(SOLVER_SRC) pdb.h
+	@echo "\n[RV32I] Generating bare-metal assembly code (solver_baremetal.s)..."
+	$(RV_CC) $(RV_ARCH) -O2 -DBARE_METAL -nostdlib -S $(SOLVER_SRC) -o solver_baremetal.s
+
 debug-server: solver.elf
 	@echo "\n啟動 QEMU GDB Server (等待連線中)..."
 	@echo "請開啟另一個終端機並輸入: make debug-client"
@@ -90,4 +95,4 @@ debug-client:
 # ==========================================
 clean:
 	@echo "\nCleaning up generated binaries..."
-	rm -f build_pdb gate_test host_solver solver.elf solver_compiler.s
+	rm -f build_pdb gate_test host_solver solver.elf solver_compiler.s solver_baremetal.s

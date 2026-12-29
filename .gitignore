@@ -1,0 +1,43 @@
+# Compiled binaries & build artifacts
+*.o
+*.obj
+*.elf
+*.out
+*.exe
+*.ko
+*.mod
+*.mod.c
+*.symvers
+*.order
+.*.cmd
+04-parallel-cfd-openmp-cuda/*/solver
+05-riscv-rubiks-solver/minirubik/build_pdb
+05-riscv-rubiks-solver/minirubik/gate_test
+05-riscv-rubiks-solver/minirubik/host_solver
+05-riscv-rubiks-solver/minirubik/solver_compiler.s
+05-riscv-rubiks-solver/minirubik/solver_baremetal.s
+
+# Generated simulation outputs
+04-parallel-cfd-openmp-cuda/*/results*.txt
+
+# Python & environment secrets
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# Model weights & runtime captures
+*.pt
+*.pth
+*.onnx
+alerts/
+
+# Editor & OS metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

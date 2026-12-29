@@ -45,6 +45,28 @@
 
 ---
 
+## 目錄結構與個人實作範圍
+
+本專案以課程提供的 `minirubik` C99 BFS 範本為起點，重新設計為適用於 RV32I（128 KiB 靜態記憶體限制）的非遞迴 **IDA\*** 求解器與手寫組合語言版本：
+
+| 類別 | 檔案（位於 [`./minirubik/`](./minirubik/)） | 說明 |
+| :--- | :--- | :--- |
+| **個人實作 / 最佳化** | `solver.c`、`build_pdb.c`、`pdb.h`、`solver.s`、`solver_O2_reference.s`、`Makefile` | 轉移表與 PDB 生成、無分支／Shift-Add C 重構、手寫 RV32I 組合語言與 LED Matrix MMIO 視覺化、雙模式編譯（CLI / `-DBARE_METAL`） |
+| **課程原始範本 / 參考** | `solver_origin.c`、`mini.c`、`gate_test.c`、`tests/`、`README.md`、`report.md`、`LICENSE` | 原始 C99 BFS 參考實作、驗證測資與 MIT 授權（Copyright © 2026 NCKU） |
+
+### 建置與執行方式
+```bash
+cd minirubik
+make table         # [Host] 產生 pdb.h
+make test          # [Host] 執行全領域測試
+make host-run      # [Host] 以 CLI 模式編譯並執行 solver.c
+make rv-run        # [QEMU] 交叉編譯並於 qemu-riscv32 執行
+make asm-baremetal # [RV32I] 以 -DBARE_METAL 產生 Ripes 裸機參考組語
+```
+> 若要於 **Ripes** 模擬器直接展示手寫最佳化版與 LED Matrix 視覺化，請直接載入 [`minirubik/solver.s`](./minirubik/solver.s)（檔案頂端 `.equ RENDER, 1` 可切換繪圖／純效能測試模式）。
+
+---
+
 ## 核心技術關鍵字
 - **架構與語言**：RISC-V（RV32I Assembly）、C、Bare-Metal 開發、5-stage Pipeline（EX-to-EX Forwarding / Hazard Mitigation）
 - **演算法與最佳化**：Non-recursive IDA\*、Pattern Database（PDB）、Transition Table、Branchless Arithmetic、Shift-Add Elimination、Register Pinning

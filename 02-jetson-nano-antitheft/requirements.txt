@@ -1,0 +1,10 @@
+# Core dependencies for anti_theft.py
+# Note: On NVIDIA Jetson Nano, install PyTorch from NVIDIA's Jetson wheel matching your JetPack version.
+torch>=1.10
+numpy>=1.19
+opencv-python>=4.5
+
+# Optional hardware dependencies (auto-falls back to Mock mode if unavailable)
+Jetson.GPIO>=2.0; platform_machine == "aarch64"
+RPLCD>=1.3
+smbus2>=0.4

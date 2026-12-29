@@ -1,11 +1,11 @@
 CC = nvcc
-CFLAGS = -arch=compute_120 -code=sm_120 
-LDFLAGS = -O3
+ARCH ?= sm_120
+CFLAGS = -O3 -arch=compute_$(subst sm_,,$(ARCH)) -code=$(ARCH)
 
 all: solver
 
 solver: main.cu
-	$(CC)  main.cu $(CFLAGS)-o solver $(LDFLAGS)
+	$(CC) $(CFLAGS) main.cu -o solver
 
 clean:
 	rm -f solver results*.txt density*.png

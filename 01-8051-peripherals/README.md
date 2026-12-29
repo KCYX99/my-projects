@@ -33,6 +33,31 @@
 
 ---
 
+## Lab 目錄導覽
+
+| Lab | 主題 | 語言 | 核心周邊 / 技術 | 檔案數量 |
+| :---: | :--- | :---: | :--- | :---: |
+| Lab 02 | [Lab02_7Segment_Display](./Lab02_7Segment_Display/) | Assembly | 四位數共陽極七段顯示器、動態掃描、查表、防殘影跑馬燈 | 2 `.asm` |
+| Lab 03 | [Lab03_Keypad_7Segment](./Lab03_Keypad_7Segment/) | Assembly | 4×4 矩陣鍵盤低電位掃描、軟體防彈跳、`0~F` 十六進位顯示 | 2 `.asm` |
+| Lab 04 | [Lab04_Bitwise_Logic](./Lab04_Bitwise_Logic/) | Assembly | `ADD`/`SUBB`/`MUL`/`DIV` 運算、七段顯示器 `AND`/`OR`/`NOT` | 2 `.asm` |
+| Lab 05 | [Lab05_LED_Stack](./Lab05_LED_Stack/) | Assembly | LED 跑馬燈、`SP` 初始化、`PUSH`/`POP`/`RL` 堆疊狀態保存 | 2 `.asm` |
+| Lab 06 | [Lab06_External_Interrupt](./Lab06_External_Interrupt/) | Assembly | `INT0` 負緣/低準位觸發、Register Bank 切換、`INT0`/`INT1` 5 段變速乒乓跑馬燈 | 3 `.asm` |
+| Lab 07 | [Lab07_Timer_Interrupt_FSM](./Lab07_Timer_Interrupt_FSM/) | Keil C51 | Timer 0 Mode 2 vs. 軟體 `delay`、非阻塞按鈕間隔計時狀態機 | 2 `.c` |
+| Lab 08 | [Lab08_UART_Serial](./Lab08_UART_Serial/) | Keil C51 | UART Polling / `interrupt 4`（1200 bps）、9 碼 PuTTY 終端機密碼鎖 | 3 `.c` |
+| Lab 09 | [Lab09_ADC0804_Voltmeter](./Lab09_ADC0804_Voltmeter/) | Keil C51 | ADC0804 Polling / `INT0` 讀取、自動/手動雙模式 UART 電壓表（4800 bps） | 3 `.c` |
+| Lab 10 | [Lab10_LCD1602_CGRAM](./Lab10_LCD1602_CGRAM/) | Keil C51 | 16×2 LCD 驅動、CGRAM 自訂字元 80 欄百分比進度條 | 2 `.c` |
+| Lab 11 | [Lab11_Stepper_Motor_Audio](./Lab11_Stepper_Motor_Audio/) | Keil C51 | 28BYJ-48 1 相/2 相正反轉、Timer 0 微秒級步進頻率播放 `C4–C5` 音階 | 2 `.c` |
+| Lab 12 | [Lab12_Optocoupler_Relay](./Lab12_Optocoupler_Relay/) | Keil C51 | `PC817` 光耦合器隔離、`S9013` 電晶體驅動 `BS-102B` 繼電器 | 1 `.c` |
+
+---
+
+## 編譯與執行說明
+
+- **Lab 02～06（`.asm`）**：使用 8051 Assembler（如 Keil µVision A51、ASEM-51 等）組譯並燒錄至 AT89S51（目標頻率 `12 MHz`）。
+- **Lab 07～12（`.c`）**：使用 Keil C51 建立專案並引入 `<regx51.h>`，設定 XTAL = `12 MHz` 後編譯產出 `.hex` 燒錄執行；Lab 08、Lab 09 另需搭配 PuTTY 依各資料夾 `README.md` 設定鮑率與終端選項。
+
+---
+
 ## 核心技術關鍵字
 - **語言**：8051 Assembly、Keil C51（`volatile`、`bit`、`code` 關鍵字、ISR 撰寫）
 - **除錯與時序**：防殘影、機械防彈跳（軟體/非阻塞計時）、中斷旗標清除、共陽極邏輯反相、Timer 自動重載、精準微秒延遲

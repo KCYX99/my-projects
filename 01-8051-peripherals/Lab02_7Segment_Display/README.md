@@ -15,5 +15,5 @@
 
 | 檔案 | 類型 | 功能與技術重點 |
 | :--- | :---: | :--- |
-| [basic_static_id.asm](./basic_static_id.asm) | Basic | **學號末四碼顯示（`1545`）**：輪流掃描 4 顆七段顯示器並搭配 `DELAY`（`R3 = 250`）產生視覺暫留。 |
-| [advance_marquee.asm](./advance_marquee.asm) | Advance | **完整學號跑馬燈（`n96141545`）**：字型表前後加入空白（4 前置 + 3 後置），以 `R7` 作為視窗位移量（共 13 個位移狀態）與 `R5 = 200` 控制停留幀數，並在每次切換前輸出 `P1 = 0FFH` 消除殘影。 |
+| [basic_static_id.asm](./basic_static_id.asm) | Basic | **四位數靜態顯示（示範資料 `1234`）**：輪流掃描 4 顆七段顯示器並搭配 `DELAY`（`R3 = 250`）產生視覺暫留。 |
+| [advance_marquee.asm](./advance_marquee.asm) | Advance | **9 字元跑馬燈（示範資料 `123456789`）**：字型表前後加入空白（4 前置 + 3 後置），以 `R7` 作為視窗位移量（共 13 個位移狀態）與 `R5 = 200` 控制停留幀數，並在每次切換前輸出 `P1 = 0FFH` 消除殘影。 |

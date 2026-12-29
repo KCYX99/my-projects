@@ -38,13 +38,60 @@
 | **OpenMP 多執行緒版** | 共享記憶體多執行緒（`NP = 4`） | `100` | `__thread` 區域種子 + `rand_r()` | `#pragma omp for / single` 屏障同步 |
 | **CUDA GPU 加速版** | SIMT 大規模平行（`16×16` 2D Block） | `1000` | 獨立 `curandState` + `curand_uniform()` | `atomicCAS`（自定義 `atomicMinFloat`）與 `atomicAdd` |
 
-> *註：上表列出各版本預設開發測試參數；後續效能基準測試（Speedup）將統一於相同網格解析度與相同 $N_F$ 條件下量測。*
+> *註：上表列出各版本原始碼預設的 `NF` 參數；下方效能基準測試皆已統一網格解析度、模擬時間與 `NF` 後於相同硬體環境實測。*
 
 ---
 
-## 視覺化與效能數據（待補）
-- 執行時間與加速倍率比較表（待補）
-- 流場密度等值線圖：![Density Contour](./density.png)
+## 效能基準測試與加速倍率（實測）
+
+- **測試環境**：WSL2 Ubuntu 26.04、`gcc 15.2.0 (-O3)`、`nvcc 13.1 (-O3, sm_75)`
+- **硬體規格**：Intel Core i7-9700（8 cores @ 3.00 GHz）、NVIDIA GeForce RTX 2080 SUPER（8 GB VRAM, Compute Capability 7.5）
+- **統一測試條件**：網格 `300 × 100`（`25,200` 個流體單元）、模擬時間 `t_max = 0.2`、粒子數 `NF = 128`（檔案輸出耗時約 `0.9 ms`，佔比 `< 0.2%`）
+
+| 實作版本 | 執行設定 | 執行時間（秒） | 相對 CPU 加速倍率 | 流場平均密度 ($\bar{\rho}$) | 最大密度 ($\rho_{\max}$) |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **CPU 單核基準版** | `1 Thread`, `rand()` | `144.423` | `1.00×` | `1.467` | `6.487` |
+| **OpenMP 多執行緒版** | `NP = 4`, `__thread` + `rand_r()` | `31.842` | **`4.54×`** | `1.466` | `6.730` |
+| **OpenMP 多執行緒版** | `NP = 8`, `__thread` + `rand_r()` | `19.393` | **`7.45×`** | `1.466` | `7.115` |
+| **CUDA GPU 加速版** | `16×16` Block, `cuRAND`（3 次平均） | **`0.545`** | **`265.0×`** | `1.469` | `6.890` |
+
+> **觀察重點**：
+> 1. **OpenMP 4 執行緒出現超線性加速（`4.54×`）**：除了多核展開外，將 glibc 帶有全域鎖的 `rand()` 改為無鎖 `__thread` + `rand_r()` 也大幅降低了亂數呼叫開銷。
+> 2. **CUDA 高粒子數擴展性（`300 × 100`, `NF = 1000`）**：粒子數提升 **`7.81×`**（`128 → 1000`）後，GPU 於 `t_max = 0.2` 僅耗時 **`1.186 s`**（約 `2.18×` 時間），`t_max = 0.5` 耗時 **`2.635 s`**，並使蒙地卡羅震波峰值雜訊明顯收斂（$\rho_{\max} = 5.933$）。
+> 3. **物理一致性**：三個版本在相同時間點的流場平均密度高度一致（`1.466–1.469`）。
+
+*(CUDA `NF = 128` 三次實測值：`0.5446 s`、`0.5375 s`、`0.5530 s`。)*
+
+---
+
+## 編譯與執行方式
+
+```bash
+# CPU 單核基準版
+cd CPU && make
+./solver 300 100 0.2 && python3 plot_contours.py
+
+# OpenMP 多執行緒版（預設 NP = 4）
+cd ../OpenMP && make
+./solver 300 100 0.2 && python3 plot_contours.py
+
+# CUDA GPU 加速版（預設 Blackwell sm_120，可依顯卡覆寫 ARCH，如 RTX 2080S 為 sm_75、RTX 30 為 sm_86）
+cd ../GPU && make ARCH=sm_75
+./solver 300 100 0.5 && python3 plot_contours.py
+```
+
+---
+
+## 模擬結果視覺化
+- **CUDA 版流場密度等值線圖**（可清楚觀察弓形震波、反射震波與馬赫桿結構）：  
+  ![Density Contour](./density.png)
+- CPU 與 OpenMP 版本之密度等值線圖亦分別收錄於 [CPU/density.png](./CPU/density.png) 與 [OpenMP/density.png](./OpenMP/density.png)。
+
+---
+
+## 參考文獻
+- M. N. Macrossan, M. V. Metchnik, and P. A. Pinto, *"Hypersonic Flow over a Wedge with a Particle Flux Method"*, Centre for Hypersonics (University of Queensland) & Steward Observatory (University of Arizona).
+- P. Woodward and P. Colella, *"The Numerical Simulation of Two-Dimensional Fluid Flow with Strong Shocks"*, Journal of Computational Physics, Vol. 54, pp. 115–173, 1984.
 
 ---
 

@@ -32,6 +32,40 @@
 
 ---
 
+> **注意**：本目錄**不包含**體積龐大的完整第三方原始碼樹（`u-boot/`、`linux/`、`busybox/`），僅收錄自寫程式碼、開機腳本、系統組態檔、核心修補/設定紀錄與建置說明文件。
+
+---
+
+## 完整開機流程架構圖
+
+```text
+Stage 1: ROM Code (IPL)
+  └─ 讀取 SD 卡 FAT32 (boot 分割區) 載入 MLO
+Stage 2: MLO / SPL (內部 SRAM < 128 KB)
+  └─ 初始化 DDR3 記憶體與時脈，載入 u-boot.img
+Stage 3: U-Boot (u-boot.img) + boot.scr
+  └─ 設定 bootargs (ttyS0,115200 / root=/dev/mmcblk0p2 / init=/linuxrc)
+  └─ fatload uImage (0x80008000) 與 am335x-boneblack.dtb (0x80f00000) → bootm
+Stage 4: Linux Kernel 5.10 + Device Tree
+  └─ 解析 .dtb、掛載 ext4 RootFS、啟動 /linuxrc
+Stage 5: BusyBox RootFS (Init & User Space)
+  └─ /etc/inittab → /etc/init.d/rcS → /etc/fstab (proc/ramfs/sysfs) → /bin/sh
+```
+
+---
+
+## 模組快速導覽
+
+| 目錄 | 對應主題 | 說明 |
+| :--- | :--- | :--- |
+| [`01_linux_basics/`](./01_linux_basics/) | 基礎環境與交叉編譯 | 多檔案模組化 C 與 Makefile、Bash 指令 `bmi`、ARM/x86 交叉編譯驗證 |
+| [`02_bootloader/`](./02_bootloader/) | U-Boot 移植與分割 | GCC 11 修補標頭檔 `compiler-gcc11.h`、SD 卡雙分割規劃、`MLO` 與 `u-boot.img` 建置 |
+| [`03_kernel/`](./03_kernel/) | Linux Kernel 5.10 | `bb.org_defconfig`、關閉 SELinux、`uImage`/`dtbs` 編譯與 `boot.cmd` / `boot.scr` 封裝 |
+| [`04_rootfs/`](./04_rootfs/) | BusyBox RootFS | 靜態編譯 BusyBox `1_35_stable`、`etc/` 初始化設定檔與 `console`/`null` 節點建立 |
+| [`05_device_drivers/`](./05_device_drivers/) | LKM 與字元裝置驅動 | `hello_module`（含 `sparse` 檢查）、`char_demo_driver` 互動測試、Built-in 整合修補紀錄 |
+
+---
+
 ## 核心技術關鍵字
 - **工具鏈與除錯**：C、GNU Toolchain（`arm-linux-gnueabi-gcc`、`make`）、`mkimage`、`c-kermit`、`sparse`、Git
 - **系統建置與開機**：U-Boot（SPL / MLO）、Linux Kernel 5.10（`uImage`、`menuconfig`）、Device Tree（`.dtb`）、BusyBox RootFS（`inittab`、`fstab`、`rcS`）

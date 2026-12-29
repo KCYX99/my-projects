@@ -42,10 +42,42 @@
 
 ---
 
+## 環境安裝與執行方式
+
+> 本程式依賴 [YOLOv7](https://github.com/WongKinYiu/yolov7) 的 `models/`、`utils/` 模組與權重檔 `yolov7-tiny.pt`（未隨本 repo 提交）。請將 `antitheft/anti_theft.py` 置於 YOLOv7 專案根目錄（或設定 `PYTHONPATH`）後執行：
+
+```bash
+pip install -r requirements.txt
+
+# 選用：啟用 Discord Webhook 手機推播（未設定時自動略過推播）
+export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/<your-id>/<your-token>"
+
+python3 anti_theft.py
+```
+
+- 在非 Jetson 或無 GPIO / I2C 硬體的環境下，程式會自動降級為 **Mock 模擬模式**，仍可完整測試影像偵測、ROI 框選與密碼狀態機流程。
+
+---
+
 ## 實機展示與警報畫面
 
 ### 1. 硬體接線架構圖
-<img src="./wiring.png" alt="硬體接線圖" width="650" />
+
+```mermaid
+flowchart LR
+    CAM["USB / V4L2 攝影機 (640x480)"] --> JN["NVIDIA Jetson Nano"]
+    JN -->|"BOARD Pin 37 (Active-High)"| BZ["蜂鳴器 (Buzzer)"]
+    JN -->|"BOARD Pin 35 (Active-High)"| LED["同步警報 LED"]
+    JN -->|"I2C Port 1 (0x27, PCF8574)"| LCD["16x2 字元 LCD"]
+    JN -->|"HTTPS multipart/form-data"| DC["Discord Webhook 手機推播"]
+```
+
+| 週邊模組 | Jetson Nano 介面 / 腳位 | 備註 |
+| :--- | :--- | :--- |
+| **蜂鳴器** | `BOARD Pin 37` | `BUZZER_ACTIVE_HIGH = True` |
+| **同步警報 LED** | `BOARD Pin 35` | `LED_ACTIVE_HIGH = True`（靜音期 `1Hz` 慢閃） |
+| **16×2 字元 LCD** | `I2C Port 1`（位址 `0x27`） | `PCF8574` 轉接板（若為 `0x3f` 可於程式設定修改） |
+| **攝影機** | USB / V4L2（`CAM_INDEX = 0`） | `640×480` BGR 輸入 |
 
 ### 2. 物品遺失與密碼錯誤警報
 <img src="./item_missing_alert.jpg" alt="物品被偷警告" width="420" />
