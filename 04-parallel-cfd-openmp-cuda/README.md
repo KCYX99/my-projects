@@ -44,7 +44,7 @@
 
 ## 視覺化與效能數據（待補）
 - 執行時間與加速倍率比較表（待補）
-- 流場密度等值線圖：`![Density Contour](./density.png)`（上傳圖片後即可顯示）
+- 流場密度等值線圖：![Density Contour](./density.png)
 
 ---
 
