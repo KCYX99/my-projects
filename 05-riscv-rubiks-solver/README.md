@@ -51,9 +51,9 @@
 
 | 類別 | 檔案 |
 | :--- | :--- |
-| 個人實作 | `solver.c`、`solver.s`、`build_pdb.c`、`Makefile` |
+| 個人實作 | `solver.c`、`solver.s`、`build_pdb.c`、`gate_test.c`（全狀態驗證）、`Makefile` |
 | 工具產生 | `pdb.h`（由 `build_pdb.c` 產生）、`solver_O2_reference.s`（GCC 輸出，供比較） |
-| 課程提供 | `solver_origin.c`、`mini.c`、`gate_test.c`、`tests/`、`README.md`、`report.md`、`LICENSE` |
+| 課程提供 | `solver_origin.c`、`mini.c`、`tests/`、`README.md`、`report.md`、`LICENSE` |
 
 `minirubik/README.md` 與 `report.md` 說明的是課程原始的 BFS 範本，其中的 `make check`、`make prove` 不適用於這裡的 Makefile。
 
