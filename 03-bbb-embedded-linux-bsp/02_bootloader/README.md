@@ -1,4 +1,4 @@
-# 02_bootloader — U-Boot 移植與 SD 卡分割規劃
+# 02_bootloader — U-Boot 編譯與 SD 卡分割規劃
 
 本目錄記錄 **U-Boot `v2015.07`** 在 Ubuntu 22.04 LTS（GCC 11.4.0）環境下的交叉編譯修補與 BeagleBone Black 雙分割區 SD 卡建置步驟。
 

@@ -39,7 +39,7 @@ def main():
     RHO = rho.reshape((NY, NX))
     
     # 遮蔽固體台階內部區域：不使用 np.nan (會導致 matplotlib 邊界插值產生垂直斷層假影)
-    # 而是將流體的數值往台階內部延伸，讓等值線平滑過渡，最後再由灰色矩形完美蓋住
+    # 而是將流體的數值往台階內部延伸，讓等值線平滑過渡，最後再由灰色矩形蓋住
     istep = int(0.2 * NX + 0.5)
     jstep = int(0.2 * NY + 0.5)
     
@@ -48,7 +48,7 @@ def main():
         RHO[j, istep:] = RHO[j, istep-1]
     for j in range(jstep):
         for i in range(istep, NX):
-            # 再將台階頂部 Y=0.2 上方的流體數值往下混合，確保轉角插值完美平滑
+            # 再將台階頂部 Y=0.2 上方的流體數值往下混合，確保轉角插值平滑
             RHO[j, i] = (RHO[j, i] + RHO[jstep, i]) * 0.5
     
     # 設定畫布大小與解析度 (DPI=300 可以輸出印刷級的高清圖片)

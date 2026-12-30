@@ -87,7 +87,7 @@ _start:
     li   a2, 11          # expected_length = 11
     jal  ra, run_test
 
-    # 全數通關！回傳 0 代表完美 Success
+    # 全部測試通過，回傳 0
     li   a0, 0
     li   a7, 93
     ecall
@@ -347,7 +347,7 @@ bounded_dfs:
     mv   s5, a3             # s5  = next_bound pointer
     li   s6, 0              # s6  = sp = 0
 
-    # --- 預先載入陣列基址到暫存器 (拔掉迴圈內所有的 la，極致降 CPU Cycle) ---
+    # --- 預先載入陣列基址到暫存器 (避免在迴圈內重複執行 la) ---
     la   s0, perm_trans
     la   s1, ori_trans
     la   s2, perm_pdb
@@ -391,7 +391,7 @@ do_move:
     # 剪枝 (Pruning)：if (face == stack[sp].last_face) continue;
     add  t1, a6, s6         # ptr = stack_last_face + sp
     lb   t4, 0(t1)          # t4 = last_face
-    beq  t3, t4, dfs_while  # 修復！現在能正確擋下無效分支了！
+    beq  t3, t4, dfs_while  # 同一面連續轉動，跳過
 
     # 讀取 curr_perm 與 curr_ori
     slli t5, s6, 1          # t5 = sp * 2 (16-bit offset)
@@ -426,7 +426,7 @@ do_move:
     bnez t6, calc_heuristic
     bnez a5, calc_heuristic
     
-    # 找到解！記錄 solution 並回傳
+    # 找到解：記錄 solution 並回傳
     la   t0, solution
     addi t1, t4, -1         # offset = g - 1
     add  t2, t0, t1
@@ -485,7 +485,7 @@ push_stack:
     add  t1, a7, s6
     sb   t4, 0(t1)
 
-    # === 重大修復：重新取得 face，確保 last_face 不受 f 汙染 ===
+    # 以 m 查表取得 face，寫入新的 stack frame
     add  t0, s11, a4
     lb   t2, 0(t0)          # t2 = face
     add  t1, a6, s6
@@ -52842,7 +52842,7 @@ ori_pdb:
 	.byte	5, 4, 5, 4, 5, 3, 5, 5
 
     # ==========================================
-    # 程式碼區段 (.text)：你的手寫邏輯
+    # 程式碼區段 (.text)
     # ==========================================
     .text
     .align 2

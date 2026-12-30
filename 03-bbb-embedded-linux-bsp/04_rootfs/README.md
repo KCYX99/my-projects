@@ -1,6 +1,6 @@
 # 04_rootfs — BusyBox 1_35_stable 靜態根檔案系統
 
-本目錄提供 **CH7 BusyBox `1_35_stable`** 建置最小化根檔案系統（RootFS）所需的 `/etc` 組態檔與建置步驟。
+本目錄提供以 BusyBox `1_35_stable` 建置最小化根檔案系統（RootFS）所需的 `/etc` 組態檔與建置步驟。
 
 ---
 
@@ -48,7 +48,7 @@ cd ..
 
 ## 三、 複製 `/etc` 系統組態檔與權限設定
 
-將本目錄 [`etc/`](etc/) 內的設定檔複製至 `_install/etc/`：
+將本目錄 [`etc/`](etc/) 內的設定檔複製至 `_install/etc/`（以下指令仍在 `_install/` 內執行，`<repo-path>` 為本 repo 的絕對路徑）：
 
 | 檔案 | 權限 | 說明 |
 | :--- | :--- | :--- |
@@ -59,19 +59,21 @@ cd ..
 | [`etc/group`](etc/group) | `644` | 定義 `root` 群組（GID `0`） |
 
 ```bash
-cp -r <repo-path>/04_rootfs/etc/* _install/etc/
-chmod 644 _install/etc/inittab _install/etc/fstab _install/etc/passwd _install/etc/group
-chmod 755 _install/etc/init.d/rcS
+cp -r <repo-path>/03-bbb-embedded-linux-bsp/04_rootfs/etc/* etc/
+chmod 644 etc/inittab etc/fstab etc/passwd etc/group
+chmod 755 etc/init.d/rcS
 ```
 
 ---
 
 ## 四、 部署至 SD 卡 `rootfs` 分割區（ext4）
 
+同樣在 `_install/` 內執行：
+
 ```bash
 sudo mkdir -p /mnt/rootfs
 sudo mount /dev/sdb2 /mnt/rootfs
-sudo cp -a _install/* /mnt/rootfs/
+sudo cp -a ./* /mnt/rootfs/
 sync
 sudo umount /mnt/rootfs
 ```

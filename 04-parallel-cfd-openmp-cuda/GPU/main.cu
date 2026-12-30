@@ -250,7 +250,7 @@ __global__ void init_curand_kernel(curandState *state, unsigned long long seed, 
     int idx = blockIdx.x * blockDim.x + threadIdx.x;
     if (idx < num_cells) {
         // 參數：(全域種子, 每個 Thread 獨立的序列號, offset, 儲存狀態的指標)
-        // 這裡把 idx 傳進去，確保每個 Thread 抽出的亂數序列都不一樣！
+        // 以 idx 作為序列號，讓每個網格使用不同的亂數序列
         curand_init(seed, idx, 0, &state[idx]);
     }
 }

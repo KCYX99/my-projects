@@ -18,5 +18,5 @@
 
 | 檔案 | 類型 | 功能與技術重點 |
 | :--- | :---: | :--- |
-| [basic_arithmetic.asm](./basic_arithmetic.asm) | Basic | **算式運算**：計算 `(32H - 6H) * 7H`（結果 `R6 = 01H`、`R7 = 34H`）與 `(64H + DH) / 6H`（商數 `A = 12H`、餘數 `B = 05H`），並修正原筆記中餘數的筆誤說明。 |
+| [basic_arithmetic.asm](./basic_arithmetic.asm) | Basic | **算式運算**：計算 `(32H - 6H) * 7H`（結果 `R6 = 01H`、`R7 = 34H`）與 `(64H + DH) / 6H`（商數 `A = 12H`、餘數 `B = 05H`）。 |
 | [advance_7seg_logic_ops.asm](./advance_7seg_logic_ops.asm) | Advance | **七段顯示器 AND / OR / NOT 實作**：含 25 ms 防彈跳、等待按鍵放開（`WAIT_RELEASE`）避免連觸，並支援將結果存回 `CURRENT_PAT` 以進行連續運算。 |

@@ -200,7 +200,7 @@ int main(int argc, char **argv) {
 }
 #else
 void _start() {
-    // 官方指定的極限測資起點
+    // 課程指定的 Distance-11 測資起點
     uint16_t start_p = 720, start_o = 0;
     
     if (start_p == 0 && start_o == 0) {

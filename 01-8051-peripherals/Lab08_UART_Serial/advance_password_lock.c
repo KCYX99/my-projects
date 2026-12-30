@@ -149,7 +149,7 @@ void main(void)
                 if (match)
                 {
                     uart_puts("\r\ncorrect!\r\n");
-                    P0 = 0x00;          // 修正：補上分號
+                    P0 = 0x00;          // LED 全亮，作為閃爍模式起始狀態
                     led_mode = 1;       // 切換為閃爍模式
                     locked = 1;         // 鎖定系統
                 }
