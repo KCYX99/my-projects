@@ -1,29 +1,29 @@
-# My Projects
+# 許凱丞｜嵌入式系統與底層軟體專案
 
-嵌入式系統、微處理器控制、平行運算與底層架構的實作專案整理。  
-目前就讀於 **國立成功大學工程科學研究所（資訊工程組）**，預計於 **2027 年 8 月** 畢業。
+國立成功大學工程科學研究所（資訊工程組）碩士生，預計 2027 年 8 月畢業。
+這裡整理我在 MCU 韌體、嵌入式 Linux、組合語言與平行運算方面的實作。
 
----
+## 專案
 
-## 專案總覽
+| 專案 | 內容 | 使用技術 |
+| :--- | :--- | :--- |
+| [BeagleBone Black 嵌入式 Linux](./03-bbb-embedded-linux-bsp/) | 編譯 U-Boot、Linux 5.10 與 BusyBox，從 SD 卡開機到 shell，並撰寫字元裝置驅動 | C、U-Boot、Linux Kernel、BusyBox |
+| [RISC-V 2×2×2 魔術方塊求解器](./05-riscv-rubiks-solver/) | 在 RV32I、128 KiB 記憶體與不可遞迴的限制下，以 C 與組合語言實作 IDA\* 求解器；C 版已驗證全部 3,674,160 個狀態 | RISC-V Assembly、C、Ripes |
+| [8051 周邊驅動實作](./01-8051-peripherals/) | 11 個 Lab，涵蓋鍵盤掃描、中斷、Timer、UART、ADC、LCD、步進馬達與繼電器 | 8051 Assembly、Keil C51 |
+| [Jetson Nano 桌面防盜系統](./02-jetson-nano-antitheft/) | 以 YOLOv7-tiny 偵測桌面物品，被取走時觸發蜂鳴器、LED 與手機推播 | Python、YOLOv7、GPIO、I2C |
+| [超音速流場模擬平行化](./04-parallel-cfd-openmp-cuda/) | 將同一個 CFD 求解器分別以單核 C、OpenMP 與 CUDA 實作並比較；RTX 2080 SUPER 的速度約為 8 執行緒 OpenMP 的 35.6 倍 | C、OpenMP、CUDA |
 
-| # | 專案名稱 | 核心技術 / 平台 | 重點摘要 |
-| :---: | :--- | :--- | :--- |
-| 01 | [8051 微處理器周邊介面與底層驅動實作](./01-8051-peripherals/) | `8051 Assembly` `Keil C51` `UART` `Timer` `ADC0804` | 實作七段顯示器/矩陣鍵盤掃描、外部與 Timer 中斷、UART 序列埠密碼鎖、ADC 電壓表、LCD CGRAM 進度條與步進馬達/繼電器控制。 |
-| 02 | [Jetson Nano 智慧離座防盜系統](./02-jetson-nano-antitheft/) | `Python` `Jetson Nano` `GPIO` `I2C` `CV` | 結合影像偵測與密碼鎖狀態機（`IDLE` / `Arming` / `Guarding` / `Alarm`），完成感測器整合與硬體除錯。 |
-| 03 | [BeagleBone Black 嵌入式 Linux 系統建置與驅動開發](./03-bbb-embedded-linux-bsp/) | `C` `U-Boot` `Linux Kernel` `Device Tree` `BusyBox` | 從零移植 U-Boot（SPL/MLO）、編譯 Linux 5.10 核心與 `.dtb`，建置 BusyBox RootFS 並實作動態/靜態字元裝置驅動（`ioctl`）。 |
-| 04 | [超音速流場模擬與 CPU / GPU 平行加速（OpenMP & CUDA）](./04-parallel-cfd-openmp-cuda/) | `C` `OpenMP` `CUDA` `cuRAND` `Python` | 實作 Mach 3 粒子通量法求解器，OpenMP（`__thread` + `rand_r`）8 執行緒加速 **7.45×**，CUDA（`atomicCAS` 自定義 `atomicMinFloat`）於 RTX 2080S 達 **265×** 加速。 |
-| 05 | [RISC-V 組合語言魔術方塊求解器與 MMIO 視覺化](./05-riscv-rubiks-solver/) | `RISC-V Assembly` `IDA*` `MMIO` | 以 RV32I 組語實作非遞迴求解器與 LED Matrix 視覺化，程式碼體積較 `GCC -O2` 縮減約 17.2%。 |
+| 防盜系統：物品遺失推播 | CUDA 版流場密度圖 |
+| :---: | :---: |
+| <img src="./02-jetson-nano-antitheft/item_missing_alert.jpg" alt="物品遺失推播畫面" height="260" /> | <img src="./04-parallel-cfd-openmp-cuda/density.png" alt="Mach 3 前向台階流場密度圖" width="520" /> |
 
----
+## 技術
 
-## 技術棧
-- **語言**：C / C++、Python、8051 Assembly、RISC-V Assembly
-- **平台與系統**：Linux（Kernel / Driver / BusyBox / U-Boot）、BeagleBone Black、Jetson Nano、8051、CUDA（GPU）、OpenMP
-- **周邊與協定**：UART、I2C、GPIO、Timer / External Interrupt、ADC、Device Tree、MMIO
-
----
+- 語言：C、Python、8051 Assembly、RISC-V Assembly
+- 嵌入式：8051、BeagleBone Black、Jetson Nano、Linux 核心模組與字元裝置驅動
+- 周邊與介面：GPIO、Timer、外部中斷、UART、I2C、ADC
+- 平行運算：OpenMP、CUDA
 
 ## 聯絡方式
-- **Name**：許凱丞
-- **Email**：derrick021014@gmail.com
+
+許凱丞｜derrick021014@gmail.com

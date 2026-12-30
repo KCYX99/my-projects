@@ -1,7 +1,7 @@
 # ==========================================
 # 工具鏈與參數設定
 # ==========================================
-# Host 端 (你的 PC)
+# Host 端 (PC)
 HOST_CC = gcc
 HOST_CFLAGS = -O3 -Wall
 
@@ -13,10 +13,10 @@ RV_CFLAGS = $(RV_ARCH) -O3 -static -specs=picolibc.specs --oslib=semihost
 EMU = qemu-riscv32
 GDB = gdb-multiarch
 
-# 來源檔案設定 (日後若要改成 solver.s，只需改這一行即可)
+# 來源檔案設定
 SOLVER_SRC = solver.c
 
-# 預設執行的指令 (當你只打 make 時)
+# 預設目標 (只輸入 make 時顯示說明)
 .PHONY: help table test host-run rv-build rv-run asm asm-baremetal debug-server debug-client clean
 
 help:

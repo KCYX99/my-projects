@@ -378,14 +378,10 @@ int main(int argc, char **argv) {
     
     // 1. 初始化網格狀態
     omp_set_num_threads(NP);
+    init_grid(NX, NY, istep, jstep, rho, u, v, p, q0, q1, q2, q3);
+
     #pragma omp parallel 
     {//Create threads
-    #pragma omp for
-    for (int j = 1; j <= NY; j++) {
-        for (int i = 1; i <= NX; i++) {
-            init_grid(NX, NY, istep, jstep, rho, u, v, p, q0, q1, q2, q3);
-        }
-    }
     // 主要時間疊代迴圈
     while (t < T_MAX) {
     // 2. 計算時間步長 dt

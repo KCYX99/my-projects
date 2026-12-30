@@ -29,6 +29,10 @@ MISSING_SEC = 4.0       # 流程圖：3-5 秒防抖判斷
 BUZZER_SEC = 10.0       # 流程圖：蜂鳴器響 10 秒
 MIN_PWD_LEN = 4
 
+# 攝影機斷線偵測
+CAMERA_LOST_SEC = 5.0          # 超過幾秒沒有新畫面視為斷線（須大於單幀推論時間）
+CAMERA_RETRY_SEC = 2.0         # 斷線後每隔幾秒嘗試重新開啟攝影機
+
 # 密碼防暴力破解設定
 MAX_PWD_ATTEMPTS = 3    # 連續輸錯幾次觸發鎖定與警報
 LOCKOUT_SEC = 30.0      # 鎖定輸入秒數
@@ -398,6 +402,21 @@ class VisionWorker(threading.Thread):
         self.latest_annotated = None
         self.latest_counts = Counter()
         self.latest_boxes = []
+        self.last_update = time.monotonic()  # 最近一次更新畫面的時間（不受系統校時影響）
+
+    @staticmethod
+    def _open_camera():
+        cap = cv2.VideoCapture(CAM_INDEX)
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+        return cap
+
+    def camera_lost(self):
+        """推論執行緒已停止，或太久沒有新畫面時回傳 True"""
+        if self.error is not None:
+            return True
+        with self.lock:
+            return time.monotonic() - self.last_update > CAMERA_LOST_SEC
 
     def set_roi(self, roi):
         with self.lock:
@@ -415,9 +434,7 @@ class VisionWorker(threading.Thread):
                 model.half()
             names = model.module.names if hasattr(model, "module") else model.names
 
-            cap = cv2.VideoCapture(CAM_INDEX)
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+            cap = self._open_camera()
             if not cap.isOpened():
                 self.error = "Cannot open camera index {}".format(CAM_INDEX)
                 return
@@ -429,13 +446,23 @@ class VisionWorker(threading.Thread):
                 return
 
             print("[VISION] Ready on {} (imgsz={}, half={})".format(device, imgsz, half))
+            with self.lock:
+                self.last_update = time.monotonic()
             self.ready = True
 
+            last_read = time.monotonic()
             while self.running:
                 ret, frame = cap.read()
                 if not ret:
+                    # 短暫讀取失敗先重試，持續失敗則重新開啟攝影機
+                    if time.monotonic() - last_read >= CAMERA_RETRY_SEC:
+                        print("[VISION] Camera read failed, reopening...")
+                        cap.release()
+                        cap = self._open_camera()
+                        last_read = time.monotonic()
                     time.sleep(0.05)
                     continue
+                last_read = time.monotonic()
 
                 with self.lock:
                     cur_roi = self.roi
@@ -503,6 +530,7 @@ class VisionWorker(threading.Thread):
                     self.latest_annotated = annotated
                     self.latest_counts = counts
                     self.latest_boxes = boxes
+                    self.last_update = time.monotonic()
         except Exception as e:
             self.error = str(e)
         finally:
@@ -561,15 +589,18 @@ def make_compare_image(before_img, before_time, after_img, after_time, lost_str,
     return cv2.hconcat([cv2.vconcat([left_bar, left]), cv2.vconcat([right_bar, right])])
 
 
-def save_intruder_photo(frame, save_dir, run_tag, intruder_idx, reason):
-    shot = frame.copy()
-    h, w = shot.shape[:2]
-    bar = np.zeros((34, w, 3), dtype=np.uint8)
+def add_alert_banner(frame, text):
+    """在影像上方加上紅底標題列"""
+    bar = np.zeros((34, frame.shape[1], 3), dtype=np.uint8)
     bar[:] = (0, 0, 150)
     ts = time.strftime("%Y-%m-%d %H:%M:%S")
-    cv2.putText(bar, "INTRUDER! {} ({})".format(reason, ts), (10, 24),
+    cv2.putText(bar, "{} ({})".format(text, ts), (10, 24),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.58, (255, 255, 255), 2)
-    out = cv2.vconcat([bar, shot])
+    return cv2.vconcat([bar, frame])
+
+
+def save_intruder_photo(frame, save_dir, run_tag, intruder_idx, reason):
+    out = add_alert_banner(frame, "INTRUDER! {}".format(reason))
     path = os.path.join(save_dir, "{}_intruder_{}.jpg".format(run_tag, intruder_idx))
     cv2.imwrite(path, out)
     return path, out
@@ -793,7 +824,7 @@ def main():
     buzzer_until = 0.0
     alarm_display_until = 0.0
     alarm_idx = 0
-    alarm_reason = "MISSING"  # "MISSING" | "INTRUDER"
+    alarm_reason = "MISSING"  # "MISSING" | "INTRUDER" | "CAMERA"
     compare_img = None
     alarm_view_img = None
     last_removed_idx = set()
@@ -848,13 +879,45 @@ def main():
             cv2.imwrite(cmp_path, compare_img)
             state = "ALARM"
 
+    def trigger_camera_alarm(now, last_frame):
+        """看守期間攝影機斷線：保留基準，待畫面恢復後繼續看守"""
+        nonlocal alarm_idx, alarm_reason, alarm_display_until, alarm_view_img
+        nonlocal lost_time, lost_str, buzzer_until, state
+        alarm_idx += 1
+        alarm_reason = "CAMERA"
+        lost_time = time.strftime("%H:%M:%S")
+        lost_str = "CAMERA"
+        alarm_view_img = add_alert_banner(last_frame, "CAMERA LOST - LAST FRAME")
+        shot_path = os.path.join(SAVE_DIR, "{}_camera_lost_{}.jpg".format(run_tag, alarm_idx))
+        cv2.imwrite(shot_path, alarm_view_img)
+        buzzer_until = now + BUZZER_SEC
+        alarm_display_until = now + ALARM_DISPLAY_SEC
+        state = "ALARM"
+        print("[ALARM #{}] {} CAMERA LOST ({})".format(
+            alarm_idx, lost_time, worker.error or "no new frame"
+        ))
+        send_discord_alert_async(
+            title="📷 桌面防盜警報：攝影機斷線！",
+            description="超過 {:.0f} 秒沒有收到新畫面，附圖為斷線前的最後一張。".format(CAMERA_LOST_SEC),
+            fields=[
+                ("偵測時間", lost_time),
+                ("警報編號", "#{}".format(alarm_idx)),
+            ],
+            image_path=shot_path,
+            color=0xDC2626,
+        )
+
     try:
         while True:
             now = time.time()
             fid, frame, counts, boxes = worker.snapshot()
             if frame is None:
+                if worker.error is not None:
+                    print("[ERROR] {}".format(worker.error))
+                    break
                 time.sleep(0.03)
                 continue
+            camera_lost = worker.camera_lost()
 
             roi_state["allow_edit"] = (state == "IDLE")
             if roi_state["msg"] is not None:
@@ -909,7 +972,11 @@ def main():
 
                 hw.set_lcd("IDLE", "Set PWD to start")
                 if submitted_pwd is not None:
-                    if len(submitted_pwd) >= MIN_PWD_LEN:
+                    if camera_lost:
+                        hw.play_pattern("wrong_pwd", now)
+                        msg_text = "Camera lost, cannot arm"
+                        msg_until = now + 2.0
+                    elif len(submitted_pwd) >= MIN_PWD_LEN:
                         saved_pwd = submitted_pwd
                         arm_start = now
                         arm_samples.clear()
@@ -930,7 +997,12 @@ def main():
                         msg_until = now + 2.0
 
                 roi_tag = "ROI:ON" if roi_state["roi"] is not None else "ROI:FULL"
-                status = msg_text if now < msg_until else "Enter {}+ PWD + Enter (q=quit)".format(MIN_PWD_LEN)
+                if now < msg_until:
+                    status = msg_text
+                elif camera_lost:
+                    status = "CAMERA LOST (check connection)"
+                else:
+                    status = "Enter {}+ PWD + Enter (q=quit)".format(MIN_PWD_LEN)
                 detail = "Detected: {} | {} (drag=set, r=reset)".format(format_items(counts), roi_tag)
                 view, transform = render_ui("IDLE", frame, pwd_buf, status, detail)
                 roi_state["transform"] = transform
@@ -950,7 +1022,14 @@ def main():
                     arm_samples.append((counts, boxes, frame.copy()))
                     last_sampled_fid = fid
 
-                if now - arm_start >= ARMING_SEC:
+                if camera_lost:
+                    hw.clear_pattern()
+                    hw.play_pattern("wrong_pwd", now)
+                    last_countdown_beep = None
+                    msg_text = "Camera lost, arming cancelled"
+                    msg_until = now + 2.5
+                    state = "IDLE"
+                elif now - arm_start >= ARMING_SEC:
                     count_samples = [s[0] for s in arm_samples] if arm_samples else [counts]
                     baseline_counts = build_stable_baseline(count_samples)
                     if sum(baseline_counts.values()) == 0:
@@ -1008,7 +1087,10 @@ def main():
                             msg_text = "WRONG PWD! ({}/{})".format(wrong_attempts, MAX_PWD_ATTEMPTS)
                             msg_until = now + 2.0
 
-                if state == "GUARDING":
+                if state == "GUARDING" and camera_lost:
+                    trigger_camera_alarm(now, frame)
+                    alarm_mode = "buzz"
+                elif state == "GUARDING":
                     missing = baseline_counts - counts
                     if missing:
                         if missing_since is None:
@@ -1115,8 +1197,17 @@ def main():
 
                 # 照片於螢幕顯示 ALARM_DISPLAY_SEC (3秒) 後自動切回即時畫面繼續監看
                 # 蜂鳴器＋LED 仍會在 GUARDING 背景繼續響完剩餘的 BUZZER_SEC 秒數
-                if state == "ALARM" and CONTINUE_AFTER_ALARM and not all_lost and now >= alarm_display_until:
-                    if alarm_reason == "INTRUDER":
+                waiting_camera = alarm_reason == "CAMERA" and camera_lost
+                if (state == "ALARM" and CONTINUE_AFTER_ALARM and not all_lost
+                        and not waiting_camera and now >= alarm_display_until):
+                    if alarm_reason == "CAMERA":
+                        missing_since = None
+                        last_missing = Counter()
+                        state = "GUARDING"
+                        msg_text = "Camera back, guarding"
+                        msg_until = now + 2.0
+                        print("[REBASE] Camera recovered, resumed guarding baseline.")
+                    elif alarm_reason == "INTRUDER":
                         missing_since = None
                         last_missing = Counter()
                         last_removed_idx = set()
@@ -1158,6 +1249,8 @@ def main():
                     disp_rem = max(0.0, alarm_display_until - now)
                     if now < msg_until:
                         status = msg_text
+                    elif waiting_camera:
+                        status = "CAMERA LOST at {} | Reconnecting | Buzzer: {:.0f}s".format(lost_time, buzz_rem)
                     elif CONTINUE_AFTER_ALARM and not all_lost:
                         status = "LOST {} at {} | Resume: {:.0f}s | Buzzer: {:.0f}s".format(
                             lost_str, lost_time, disp_rem, buzz_rem
